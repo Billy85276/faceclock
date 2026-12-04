@@ -1,0 +1,178 @@
+/* 「員工」分頁與建檔畫面專用樣式（前綴 sce-）。沿用 admin.css 的 --a-* 變數與 sc- 元件。 */
+
+/*
+ * 共用對話框補丁：ui-kit 的 confirmModal / promptModal 會把 .sc-modal-overlay 直接掛在 <body>（不在 .sc-admin 內），
+ * 於是 --a-* 色票變數在淺色主題下不存在 → 「確定 / 取消 / 刪除」按鈕的底色與文字色失效（白字白底、看不見）。
+ * 這裡替 overlay 補上完整色票（深色主題另有一組）。若日後 admin.css 自行補上同樣的變數，這段可刪除，不會衝突。
+ */
+.sc-modal-overlay {
+  --a-bg: #f3f4f6; --a-surface: #ffffff; --a-surface2: #f8f9fb; --a-border: #dfe3e8; --a-text: #15181d; --a-muted: #636c78;
+  --a-primary: #1d6fe8; --a-primary-text: #fff; --a-ok: #15924b; --a-warn: #d77a06; --a-danger: #d93025; --a-info: #1d6fe8;
+}
+:root[data-theme="dark"] .sc-modal-overlay {
+  --a-bg: #0d0f13; --a-surface: #171a20; --a-surface2: #1d2128; --a-border: #2b313a; --a-text: #e8ebf0; --a-muted: #98a1ad;
+  --a-primary: #4d93ff; --a-primary-text: #06101f; --a-ok: #38c172; --a-warn: #f0a030; --a-danger: #ff6b60; --a-info: #4d93ff;
+}
+/* 小螢幕（橫版 375px 高）時：標題與按鈕列固定，只有內容區捲動，「確定 / 取消」永遠看得到 */
+.sc-modal-overlay .sc-modal { box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; }
+.sc-modal-overlay .sc-modal > * { flex: none; }
+.sc-modal-overlay .sc-modal > .sc-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* 深色主題的危險按鈕底色偏亮（#ff6b60），白字對比不足，改用深色字 */
+:root[data-theme="dark"] :is(.sc-modal-overlay, .sce-root, .scr-root) .sc-btn-danger { color: #2a0906; }
+.sce-root [hidden], .sce-screen [hidden] { display: none !important; }
+
+/* ───────── 清單 ───────── */
+.sce-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; }
+.sce-toolbar h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.sce-count { font-size: 12px; color: var(--a-muted); font-variant-numeric: tabular-nums; }
+.sce-toolbar .sce-grow { flex: 1 1 8px; }
+.sce-search { flex: 1 1 150px; min-width: 120px; max-width: 280px; }
+@media (max-width: 760px) { .sce-search { order: 9; flex: 1 1 100%; max-width: none; } }
+.sce-list { display: flex; flex-direction: column; gap: 8px; }
+.sce-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; background: var(--a-surface); border: 1px solid var(--a-border); border-radius: 12px; }
+.sce-row.off .sce-avatar, .sce-row.off .sce-main { opacity: .55; }
+.sce-thumb { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--a-surface2); border: 1px solid var(--a-border); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--a-muted); overflow: hidden; }
+/* 人臉縮圖預設隱藏：剪影佔位；有縮圖者整塊是「眼睛」按鈕（點一下顯示／再點隱藏）。不持久化。 */
+.sce-thumb-ph { color: var(--a-muted); }
+.sce-thumb-ph .sc-ico-wrap { width: 62%; height: 62%; display: inline-flex; }
+.sce-thumb-ph .sc-ico { width: 100%; height: 100%; }
+.sce-avatar { all: unset; box-sizing: border-box; position: relative; flex: none; width: 48px; height: 48px; display: block; }
+.sce-avatar.card { width: 64px; height: 64px; }
+.sce-avatar .sce-thumb { width: 100%; height: 100%; }
+.sce-avatar.card .sce-thumb { border-radius: 14px; }
+.sce-avatar.has-eye { cursor: pointer; border-radius: 50%; }
+.sce-avatar.card.has-eye { border-radius: 14px; }
+.sce-avatar.has-eye:focus-visible { outline: 2px solid var(--a-primary); outline-offset: 2px; }
+.sce-eye { position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--a-primary); color: var(--a-primary-text); border: 2px solid var(--a-surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.sce-eye .sc-ico-wrap { width: 13px; height: 13px; display: inline-flex; }
+.sce-eye .sc-ico { width: 13px; height: 13px; stroke-width: 2.4; }
+.sce-avatar.on .sce-eye { background: var(--a-surface2); color: var(--a-muted); border-color: var(--a-border); }
+.sce-faceall .sc-ico, .sce-iconbtn .sc-ico { width: 18px; height: 18px; display: block; }
+.sce-faceall .sc-ico-wrap, .sce-iconbtn .sc-ico-wrap { display: inline-flex; }
+.sce-empty .big .sc-ico { width: 40px; height: 40px; }
+.sce-main { min-width: 0; }
+.sce-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-weight: 800; font-size: 15px; line-height: 1.3; }
+.sce-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; font-size: 12px; line-height: 1.5; color: var(--a-muted); }
+.sce-meta b { color: var(--a-text); font-weight: 700; }
+.sce-actions { display: flex; align-items: center; gap: 6px; }
+/* 窄螢幕（直向手機）：名字欄不再被擠成直排——操作按鈕移到第二行靠右 */
+@media (max-width: 620px) {
+  .sce-row { grid-template-columns: 48px minmax(0, 1fr); row-gap: 6px; }
+  .sce-actions { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; }
+}
+.sce-actions .sc-switch { min-height: 40px; padding: 0 6px; }
+.sce-actions .sc-btn { min-height: 40px; }
+.sce-iconbtn { width: 40px; padding: 0 !important; font-size: 16px; }
+.sce-empty { text-align: center; padding: 26px 16px; border: 2px dashed var(--a-border); border-radius: 16px; color: var(--a-muted); }
+.sce-empty .big { font-size: 34px; line-height: 1; margin-bottom: 8px; }
+.sce-empty p { margin: 4px 0 12px; font-size: 14px; color: var(--a-text); }
+.sce-note { margin: 10px 2px 0; font-size: 12px; color: var(--a-muted); }
+
+/* ───────── 編輯 ───────── */
+.sce-edit-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+.sce-edit-head h3 { margin: 0; font-size: 16px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sce-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px; align-items: start; }
+.sce-edit-grid .sc-card { margin: 0; }
+.sce-face { display: flex; gap: 12px; align-items: center; }
+.sce-face .sce-face-thumb { flex: none; }
+.sce-face .sce-thumb { border-radius: 14px; }
+.sce-face-info { font-size: 13px; line-height: 1.6; }
+.sce-face-info b { font-variant-numeric: tabular-nums; }
+.sce-btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sce-danger-zone { margin-top: 12px; }
+.sce-modal-list { margin: 8px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--a-muted, #636c78); }
+.sce-radio { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 6px 4px; cursor: pointer; font-size: 13px; }
+.sce-radio input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--a-primary, #1d6fe8); flex: none; }
+.sce-radio small { display: block; color: var(--a-muted, #636c78); font-size: 12px; }
+
+.sce-help { display: block; margin: 0; min-height: 0; font-size: 12px; line-height: 1.5; color: var(--a-muted); }
+.sce-help:empty { display: none; }
+.sce-help.err { color: var(--a-danger); }
+.sce-help.warn { color: var(--a-warn); }
+
+/* ───────── 建檔畫面（全螢幕） ───────── */
+.sce-screen { z-index: 9100; }
+.sce-head { gap: 8px; flex-wrap: nowrap; min-height: 48px; padding: 4px 10px; }
+.sce-head h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sce-head .sc-btn { flex: none; }
+.sce-step { font-weight: 600; font-size: 12px; }
+.sce-auto { flex: none; min-height: 40px; font-size: 13px; }
+.sce-body { flex: 1; min-height: 0; display: flex; }
+
+.sce-step1 { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; padding: 12px 14px; overflow-y: auto; align-content: start; overscroll-behavior: contain; }
+.sce-form .sc-field { margin-bottom: 8px; }
+.sce-form-preview { display: flex; flex-direction: column; gap: 8px; }
+.sce-namecard-label { font-size: 12px; font-weight: 700; color: var(--a-muted); }
+.sce-namecard { min-height: 108px; display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 14px; background: var(--a-surface); border: 1px solid var(--a-border); overflow: hidden; }
+.sce-namecard.empty .sce-namecard-text { color: var(--a-muted); font-weight: 600; }
+.sce-namecard-text { font-weight: 800; white-space: nowrap; line-height: 1.2; }
+
+.sce-cap { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 12px; padding: 10px 12px; }
+.sce-stagecol { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sce-stage { position: relative; flex: none; width: 320px; height: 240px; background: #0b0d10; border-radius: 12px; overflow: hidden; outline: 3px solid transparent; outline-offset: -3px; transition: outline-color .15s; }
+.sce-stage[data-tone="ok"] { outline-color: var(--a-ok); }
+.sce-stage[data-tone="warn"] { outline-color: color-mix(in srgb, var(--a-warn) 70%, transparent); }
+.sce-facebox { position: absolute; left: 0; top: 0; border: 2px solid #3ddc84; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.45); pointer-events: none; will-change: transform; }
+.sce-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.sce-flash.go { animation: sce-flash .24s ease-out; }
+@keyframes sce-flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.sce-nocam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; text-align: center; color: #fff; background: rgba(0,0,0,.72); }
+.sce-nocam-msg { font-weight: 700; font-size: 15px; }
+
+.sce-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.sce-guide { font-size: 19px; line-height: 1.3; font-weight: 800; min-height: 1.3em; color: var(--a-muted); transition: color .15s; }
+.sce-guide[data-tone="ok"] { color: var(--a-ok); }
+.sce-guide[data-tone="warn"] { color: var(--a-warn); }
+.sce-hold { height: 6px; margin-top: -4px; border-radius: 3px; background: color-mix(in srgb, var(--a-muted) 22%, transparent); overflow: hidden; opacity: 0; transition: opacity .15s; flex: none; }
+.sce-hold.on { opacity: 1; }
+.sce-hold i { display: block; width: 100%; height: 100%; background: var(--a-ok); transform-origin: left center; transform: scaleX(0); transition: transform .25s linear; }
+.sce-instr { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; }
+.sce-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.sce-slot { position: relative; flex: none; width: 76px; height: 72px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border-radius: 10px; border: 2px dashed var(--a-border); background: var(--a-surface2); color: var(--a-muted); font: inherit; overflow: hidden; cursor: pointer; }
+.sce-slot[disabled] { cursor: default; opacity: 1; }
+.sce-slot.current { border-style: solid; border-color: var(--a-primary); color: var(--a-primary); }
+.sce-slot.done { border-style: solid; border-color: var(--a-ok); }
+.sce-slot img { width: 100%; height: 52px; object-fit: cover; display: block; }
+.sce-slot-n { height: 52px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
+.sce-slot-cap { font-size: 11px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+.sce-tick { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--a-ok); color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.sce-fail { margin: 0; font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--a-danger); }
+.sce-shoot { min-height: 48px; font-size: 16px; width: 100%; flex: none; margin-top: auto; }
+
+@media (max-width: 640px) {
+  .sce-step1 { grid-template-columns: 1fr; }
+  .sce-cap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .sce-head h2 .sce-step { display: none; }
+}
+@media (max-height: 340px) {
+  .sce-guide { font-size: 16px; }
+  .sce-slot { height: 64px; width: 68px; }
+  .sce-slot img, .sce-slot-n { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sce-flash.go { animation: none; }
+}
+
+.sc-input.sce-locked { opacity: .75; cursor: not-allowed; }
+
+/* ═════════ 手機直向（≤620px）：工具列網格、清單列層次、編輯頁單欄 ═════════ */
+@media (max-width: 620px) {
+  /* 工具列：第 1 列「員工＋人數」、第 2 列搜尋、第 3 列三顆次要按鈕、第 4 列「新增員工」滿寬 */
+  .sce-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sce-toolbar .sce-grow { display: none; }
+  .sce-toolbar h3 { grid-column: 1; font-size: 15px; }
+  .sce-toolbar .sce-count { grid-column: 2 / 4; justify-self: end; white-space: nowrap; }
+  .sce-search { grid-column: 1 / -1; order: 0; max-width: none; min-width: 0; }
+  .sce-toolbar > .sc-btn { min-width: 0; padding: 4px 6px; font-size: 13px; }
+  .sce-toolbar > .sc-btn-primary { grid-column: 1 / -1; font-size: 14px; }
+  .sce-row { padding: 10px 12px; border-radius: 14px; }
+  .sce-name { font-size: 16px; }
+  .sce-meta { gap: 0 10px; }
+  .sce-actions { gap: 8px; padding-top: 8px; border-top: 1px solid var(--a-border); }
+  .sce-actions .sc-btn { min-height: 44px; }
+  .sce-actions .sc-switch { min-height: 44px; margin-right: auto; }
+  .sce-iconbtn { width: 44px; }
+  .sce-edit-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .sce-edit-head h3 { font-size: 15px; }
+  .sce-btnrow > .sc-btn { flex: 1 1 calc(50% - 4px); min-width: 0; }
+}

@@ -1,0 +1,85 @@
+/* 三條件即時診斷面板（前綴 sc-gc / sc-gl）：檢測模式（--dt-*）與後台調參頁（--a-*）共用，色彩變數兩邊擇一。 */
+.sc-gc, .sc-gl {
+  --gc-ok: var(--dt-ok, var(--a-ok, #15924b));
+  --gc-bad: var(--dt-bad, var(--a-danger, #d93025));
+  --gc-warn: var(--dt-warn, var(--a-warn, #c77700));
+  --gc-info: var(--dt-accent, var(--a-info, #1d6fe8));
+  --gc-muted: var(--dt-muted, var(--a-muted, #636c78));
+  --gc-text: var(--dt-text, var(--a-text, #15181d));
+  --gc-card: var(--dt-card, var(--a-surface, #ffffff));
+  --gc-line: var(--dt-line, var(--a-border, #dfe3e8));
+}
+.sc-gc, .sc-gc * { box-sizing: border-box; }
+.sc-gc { min-width: 0; max-width: 100%; border: 1px solid var(--gc-line); border-radius: 12px; background: var(--gc-card); color: var(--gc-text); padding: 8px 9px; font-size: 12px; line-height: 1.4; }
+
+/* 診斷句 */
+.sc-gc-diag { display: block; padding: 6px 8px; border-radius: 9px; font-weight: 700; font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word;
+  background: color-mix(in srgb, var(--gc-muted) 14%, transparent); border-left: 4px solid var(--gc-muted); }
+.sc-gc-diag .tag { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--gc-muted) 28%, transparent); color: var(--gc-text); vertical-align: 1px; }
+.sc-gc[data-level="ok"] .sc-gc-diag { background: color-mix(in srgb, var(--gc-ok) 14%, transparent); border-left-color: var(--gc-ok); }
+.sc-gc[data-level="ok"] .sc-gc-diag .tag { background: color-mix(in srgb, var(--gc-ok) 30%, transparent); }
+.sc-gc[data-level="warn"] .sc-gc-diag { background: color-mix(in srgb, var(--gc-warn) 16%, transparent); border-left-color: var(--gc-warn); }
+.sc-gc[data-level="warn"] .sc-gc-diag .tag { background: color-mix(in srgb, var(--gc-warn) 32%, transparent); }
+.sc-gc[data-level="bad"] .sc-gc-diag { background: color-mix(in srgb, var(--gc-bad) 14%, transparent); border-left-color: var(--gc-bad); }
+.sc-gc[data-level="bad"] .sc-gc-diag .tag { background: color-mix(in srgb, var(--gc-bad) 30%, transparent); }
+.sc-gc[data-level="locked"] .sc-gc-diag { background: color-mix(in srgb, var(--gc-info) 14%, transparent); border-left-color: var(--gc-info); }
+.sc-gc[data-level="locked"] .sc-gc-diag .tag { background: color-mix(in srgb, var(--gc-info) 30%, transparent); }
+
+/* 三列 */
+.sc-gc-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.sc-gc-row { display: grid; grid-template-columns: 1.4em 2.6em minmax(0, 1fr); gap: 0 5px; align-items: baseline; padding: 3px 4px; border-radius: 8px; }
+.sc-gc-row .ic { font-weight: 800; font-size: 14px; text-align: center; color: var(--gc-muted); }
+.sc-gc-row .nm { font-weight: 800; white-space: nowrap; }
+.sc-gc-row .dt { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.sc-gc-row .val { font: 600 11.5px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.sc-gc-row .lim { font-size: 11px; color: var(--gc-muted); }
+.sc-gc-row[data-state="ok"] { background: color-mix(in srgb, var(--gc-ok) 9%, transparent); }
+.sc-gc-row[data-state="ok"] .ic, .sc-gc-row[data-state="ok"] .nm { color: var(--gc-ok); }
+.sc-gc-row[data-state="bad"] { background: color-mix(in srgb, var(--gc-bad) 11%, transparent); }
+.sc-gc-row[data-state="bad"] .ic, .sc-gc-row[data-state="bad"] .nm { color: var(--gc-bad); }
+.sc-gc-row[data-state="na"] .val { color: var(--gc-muted); }
+
+/* locked 補充 */
+.sc-gc-lock { margin-top: 6px; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; line-height: 1.45; color: var(--gc-text); overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--gc-info) 10%, transparent); }
+.sc-gc-lock[hidden] { display: none; }
+
+/* 小三燈（可疊在深色相機畫面上，也可放在淺色卡片上；自帶底色） */
+.sc-gl { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; max-width: 100%; }
+.sc-gl-i { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 9px 0 6px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+  color: var(--gc-muted); background: color-mix(in srgb, var(--gc-muted) 18%, transparent); }
+.sc-gl-i b { font-size: 13px; font-weight: 900; }
+.sc-gl-i[data-state="ok"] { color: var(--gc-ok); background: color-mix(in srgb, var(--gc-ok) 18%, transparent); }
+.sc-gl-i[data-state="bad"] { color: var(--gc-bad); background: color-mix(in srgb, var(--gc-bad) 18%, transparent); }
+
+/* ───── 狀態流程（五階）：目前階段高亮、其餘灰；第 3 階有進度條 ───── */
+.sc-gc { --gc-cool: color-mix(in srgb, var(--gc-info) 42%, var(--gc-muted)); }
+.sc-gf { margin-bottom: 6px; --gf: var(--gc-muted); }
+.sc-gf[data-tone="warn"] { --gf: var(--gc-warn); }
+.sc-gf[data-tone="ok"] { --gf: var(--gc-ok); }
+.sc-gf[data-tone="info"] { --gf: var(--gc-info); }
+.sc-gf[data-tone="cool"] { --gf: var(--gc-cool); }
+.sc-gf-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.sc-gf-s { display: inline-flex; align-items: center; gap: 3px; min-height: 24px; padding: 0 8px 0 5px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  color: var(--gc-muted); background: color-mix(in srgb, var(--gc-muted) 11%, transparent); border: 1px solid transparent; opacity: .78; }
+.sc-gf-s b { font-weight: 900; font-size: 12.5px; }
+.sc-gf-s[data-state="on"] { opacity: 1; color: var(--gf); background: color-mix(in srgb, var(--gf) 20%, transparent); border-color: var(--gf); font-weight: 800; }
+.sc-gf-bar { position: relative; min-height: 18px; margin-top: 6px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--gc-muted) 20%, transparent); }
+.sc-gf-bar > i { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); background: var(--gf); opacity: .85; border-radius: 9px; will-change: transform; transition: transform .12s linear; }
+.sc-gf-bar > span { position: relative; display: block; padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--gc-text); text-align: center; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word;
+  text-shadow: 0 0 3px var(--gc-card), 0 0 3px var(--gc-card); }
+.sc-gf-bar[data-state="idle"] { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--gc-muted) 20%, transparent) 0 8px, transparent 8px 12px); }
+.sc-gf-bar[data-grace="1"] > i { background: var(--gc-warn); }
+.sc-gf-detail:empty { display: none; }
+.sc-gf-detail { margin-top: 5px; font-size: 11.5px; line-height: 1.45; color: var(--gc-text); overflow-wrap: anywhere; word-break: break-word; }
+.sc-gf[data-tone="warn"] .sc-gf-detail { color: var(--gc-warn); font-weight: 700; }
+
+/* 前置列（距離）與警示 */
+.sc-gc-row.pre { border-bottom: 1px dashed var(--gc-line); border-radius: 8px 8px 0 0; margin-bottom: 1px; }
+.sc-gc-warn { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.sc-gc-warn[hidden] { display: none; }
+.sc-gc-warn li { display: flex; gap: 5px; align-items: flex-start; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--gc-warn) 14%, transparent); border-left: 4px solid var(--gc-warn); }
+.sc-gc-warn li[data-level="bad"] { background: color-mix(in srgb, var(--gc-bad) 14%, transparent); border-left-color: var(--gc-bad); }
+.sc-gc-warn li b { flex: none; }
+.sc-gc[data-stale="1"] .sc-gc-diag { background: color-mix(in srgb, var(--gc-warn) 16%, transparent); border-left-color: var(--gc-warn); }

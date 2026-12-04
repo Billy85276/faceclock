@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>辨識模組測試台 (Recognition Harness)</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #10141a; color: #d8dee9; font: 13px/1.45 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; }
+      header { padding: 8px 12px; background: #171d26; border-bottom: 1px solid #2a3340; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      header b { font-size: 14px; }
+      .grid { display: grid; grid-template-columns: minmax(320px, 640px) 1fr; gap: 12px; padding: 12px; }
+      @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+      #stage { position: relative; background: #000; width: 100%; max-width: 640px; aspect-ratio: 4/3; border-radius: 6px; overflow: hidden; }
+      #stage > video, #stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #overlay { pointer-events: none; }
+      .card { background: #171d26; border: 1px solid #2a3340; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+      .card h4 { margin: 0 0 6px; font-size: 12px; color: #8fa3bf; font-weight: 600; }
+      table { border-collapse: collapse; width: 100%; }
+      td { padding: 1px 6px 1px 0; vertical-align: top; }
+      td:first-child { color: #8fa3bf; white-space: nowrap; }
+      .ok { color: #7bd88f; } .bad { color: #ff8a80; } .warn { color: #ffd166; }
+      button { background: #243042; color: #d8dee9; border: 1px solid #3a4a60; border-radius: 4px; padding: 3px 9px; cursor: pointer; font: inherit; }
+      button:hover { background: #2e3d54; }
+      input[type=text] { background: #0c1016; color: #d8dee9; border: 1px solid #3a4a60; border-radius: 4px; padding: 3px 6px; font: inherit; }
+      .scenes { display: flex; flex-wrap: wrap; gap: 4px; }
+      .scenes button.active { background: #3b6ea8; border-color: #5b95d6; }
+      #events, #logbox { max-height: 180px; overflow: auto; font: 11px/1.5 ui-monospace,Consolas,monospace; white-space: pre-wrap; }
+      .bar { height: 8px; background: #0c1016; border-radius: 4px; overflow: hidden; }
+      .bar > i { display: block; height: 100%; width: 0; background: #4da3ff; transition: width .1s linear; }
+      img.thumb { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; margin-right: 6px; vertical-align: middle; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>辨識模組測試台</b>
+      <span id="runstate">stopped</span>
+      <button id="btn-start">start</button>
+      <button id="btn-stop">stop</button>
+      <label><input type="checkbox" id="chk-punch" checked /> 發出打卡事件 (setPunchEnabled)</label>
+      <span id="hint" style="color:#8fa3bf"></span>
+    </header>
+    <div class="grid">
+      <div>
+        <div id="stage"><canvas id="overlay"></canvas></div>
+        <div class="card" style="margin-top:10px">
+          <h4>閘門累計</h4>
+          <div class="bar"><i id="holdbar"></i></div>
+        </div>
+        <div class="card" id="scenes-card" hidden>
+          <h4>Mock 場景（?mockCam=1）</h4>
+          <div class="scenes" id="scenes"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h4>即時指標（telemetry）</h4><table id="tel"></table></div>
+        <div class="card">
+          <h4>建檔（拍攝人臉特徵，存在記憶體；重新整理就會消失）</h4>
+          <input type="text" id="emp-name" placeholder="員工名字" />
+          <button id="btn-shot">拍一張</button>
+          <button id="btn-save">存成員工</button>
+          <span id="shot-info" style="color:#8fa3bf"></span>
+          <div id="emp-list" style="margin-top:6px"></div>
+        </div>
+        <div class="card"><h4>辨識事件</h4><div id="events"></div></div>
+        <div class="card"><h4>診斷</h4><pre id="diag" style="margin:0;font-size:11px"></pre></div>
+      </div>
+    </div>
+    <script type="module" src="./recognition-harness.ts"></script>
+  </body>
+</html>

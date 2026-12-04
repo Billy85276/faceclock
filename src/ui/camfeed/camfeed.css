@@ -1,0 +1,97 @@
+/* 首頁鏡頭反饋：直向手機用下方 60%，橫向用右側；半透明深色玻璃面板 */
+.sc-cf-root { position: fixed; inset: 0; z-index: 9000; display: flex; pointer-events: auto; touch-action: manipulation;
+  background: rgba(2, 8, 16, .35); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  opacity: 0; transition: opacity .22s ease; }
+.sc-cf-root.on { opacity: 1; }
+.sc-cf-panel { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px)); height: auto; max-height: calc(100% - 24px);
+  display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(14, 30, 48, .82), rgba(6, 14, 24, .9));
+  border: 1px solid rgba(150, 235, 255, .28); box-shadow: 0 10px 40px rgba(0, 0, 0, .55), inset 0 0 24px rgba(120, 220, 255, .06);
+  transform: translateY(14px) scale(.98); transition: transform .26s cubic-bezier(.2, .9, .3, 1.1); }
+.sc-cf-root.on .sc-cf-panel { transform: none; }
+.sc-cf-stage { position: relative; flex: 0 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; overflow: hidden; background: #02060b; }
+.sc-cf-box { position: relative; max-width: 100%; aspect-ratio: 4 / 3; --cf-asp: 1.3333; width: min(100%, calc(62vh * var(--cf-asp))); }
+.sc-cf-box > video, .sc-cf-box > canvas.sc-cf-pv { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: fill; display: block !important; opacity: 1 !important; visibility: visible !important; border-radius: 0; }
+.sc-cf-box > canvas.sc-cf-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sc-cf-scan { position: absolute; left: 0; right: 0; height: 28%; top: -28%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(150, 235, 255, .13), transparent); animation: sc-cf-scan 2.6s linear infinite; }
+@keyframes sc-cf-scan { to { top: 100%; } }
+.sc-cf-nocam { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(200, 230, 245, .7); font-size: 14px; }
+.sc-cf-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sc-cf-status { flex: 1; min-width: 0; padding: 9px 14px; border-radius: 999px; font-size: 16px; font-weight: 700; letter-spacing: .02em; color: #06141f;
+  background: #ffb040; transition: background .2s, color .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-cf-status[data-tone="locked"] { background: #3ce68c; }
+.sc-cf-status[data-tone="tracking"] { background: #96ebff; }
+.sc-cf-hint { flex: 0 0 auto; font-size: 12px; color: rgba(200, 230, 245, .62); }
+@media (orientation: landscape) {
+  .sc-cf-panel { top: max(10px, env(safe-area-inset-top, 0px)); left: auto; right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: max(10px, env(safe-area-inset-bottom, 0px)); height: auto; width: min(56%, 520px); }
+  .sc-cf-stage { flex: 1 1 auto; }
+  .sc-cf-box { width: 100%; max-height: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-cf-scan { animation: none; display: none; } .sc-cf-root, .sc-cf-panel { transition: none; } }
+
+/* ───── 融合進主畫面（使用者回饋：不要獨立的卡片視窗）─────
+ * 不再有灰色遮罩與卡片外框：背景完全透明，主畫面的時間/日期維持可見，
+ * 鏡頭畫面像「嵌在主畫面裡」；狀態列疊在鏡頭畫面下緣。 */
+.sc-cf-root { background: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; }
+.sc-cf-panel { padding: 0 !important; gap: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; pointer-events: none; }
+.sc-cf-stage { pointer-events: auto; border-radius: 22px; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+.sc-cf-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; pointer-events: none; }
+.sc-cf-status { box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.sc-cf-hint { position: absolute; right: 4px; top: -28px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); background: rgba(0, 0, 0, .3); padding: 2px 8px; border-radius: 999px; }
+
+/* ───── 內嵌版面（直向 / 橫向都適配）─────
+ * 開啟時主畫面的時間/日期縮小到一側，鏡頭佔另一側，彼此不重疊：
+ *   直向：上半時間日期、下半鏡頭；橫向：左側時間日期、右側鏡頭。 */
+.sc-kiosk[data-cf] .sc-idle .sc-stage { transition: transform .3s ease; }
+.sc-cf-stage { flex: 1 1 auto !important; container-type: size; }
+.sc-cf-box { width: min(100cqw, calc(100cqh * var(--cf-asp, 1.3333))) !important; height: auto !important; max-height: 100cqh !important; max-width: 100cqw !important; }
+@media (orientation: portrait) {
+  .sc-kiosk[data-cf] .sc-idle .sc-stage { transform-origin: 50% 0; transform: scale(.46); }
+  .sc-cf-panel { top: 48% !important; left: max(12px, env(safe-area-inset-left, 0px)) !important; right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important; width: auto !important; height: auto !important; max-height: none !important; }
+}
+@media (orientation: landscape) {
+  .sc-kiosk[data-cf] .sc-idle .sc-stage { transform-origin: 0 50%; transform: scale(.46); }
+  .sc-cf-panel { top: max(10px, env(safe-area-inset-top, 0px)) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; left: auto !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important; width: calc(54% - 10px) !important; height: auto !important; }
+}
+/* 已打卡提示在鏡頭開啟時移到畫面最上方，不蓋住鏡頭下緣的狀態列 */
+html[data-cf] .sc-locked-hint { bottom: auto !important; top: calc(10px + env(safe-area-inset-top, 0px)); }
+/* 常駐版：狀態只在有問題時顯示，改成小而低調的膠囊；正常（ok）時整條隱藏 */
+.sc-cf-status[hidden], .sc-cf-hint:empty { display: none; }
+.sc-cf-status { flex: 0 1 auto !important; margin: 0 auto; font-size: 14px !important; padding: 6px 14px !important; background: rgba(255, 176, 64, .92) !important; }
+
+/* ───── 版面修正（實機回報：黑邊、圖示被切、時鐘與鏡頭之間空太多、提示蓋住鏡頭）───── */
+/* 鏡頭畫面本身就是圓角卡片：不再有外層黑底（黑邊） */
+.sc-cf-stage { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.sc-cf-box { border-radius: 22px; overflow: hidden; background: #02060b; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+/* 狀態列貼在鏡頭畫面下緣（而不是外層面板下緣） */
+.sc-cf-panel { align-items: center; justify-content: center; }
+.sc-cf-stage { width: 100%; }
+/* 內嵌時隱藏右下角模組圖示（它會被縮到鏡頭邊緣被切掉；關閉鏡頭在畫面上點一下） */
+.sc-kiosk[data-cf] .sc-it-icon { opacity: 0 !important; pointer-events: none !important; }
+@media (orientation: portrait) {
+  /* 縮小後的時間日期置於上半區的垂直中央（原本貼頂，與鏡頭之間空一大塊） */
+  .sc-kiosk[data-cf] .sc-idle .sc-stage { transform: translateY(6vh) scale(.46); }
+  html[data-cf] .sc-locked-hint { left: 50%; max-width: 78vw; }
+}
+@media (orientation: landscape) {
+  /* 已打卡提示放在左半邊（時間日期那側），不蓋住右邊的鏡頭 */
+  html[data-cf] .sc-locked-hint { left: 24%; max-width: 44vw; top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+.sc-cf-stage { overflow: visible !important; }
+
+/* 尺寸改由程式依可用區域精算（inline !important），這裡只留保險 */
+.sc-cf-stage { min-height: 0 !important; min-width: 0 !important; }
+.sc-cf-panel { overflow: visible; }
+/* 確認畫面（上班 / 下班 / 已打卡 / 未登錄的名字、徽章、時間）也縮進同一個空閒區域，不與鏡頭重疊 */
+.sc-kiosk[data-cf] .sc-confirm .sc-stage { transition: transform .3s ease; }
+@media (orientation: portrait) {
+  .sc-kiosk[data-cf] .sc-confirm .sc-stage { transform-origin: 50% 0; transform: translateY(2vh) scale(.46); }
+}
+@media (orientation: landscape) {
+  .sc-kiosk[data-cf] .sc-confirm .sc-stage { transform-origin: 0 50%; transform: scale(.46); }
+}

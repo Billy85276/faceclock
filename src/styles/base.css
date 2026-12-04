@@ -1,0 +1,137 @@
+/*
+ * FaceClock 基礎樣式：主題 token、重置、橫版滿版。
+ * 主題由 <html data-theme="light|dark"> 決定（kiosk 依 Settings.theme 設定）；沒有屬性時視為 light。
+ * 後台（.sc-admin）有自己的色票，這裡只提供全域重置與 kiosk 共用 token。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 表面 / 文字 */
+  --bg: #f6f7f9;
+  --fg: #10141a;
+  --fg-2: #4c5766;
+  --fg-3: #7c8796;
+  --line: rgba(16, 20, 26, 0.12);
+  --primary: #1d6fe8;
+
+  /* 確認畫面四種狀態：亮色（光暈／進度條，rgb 三元組）與實心色（徽章底） */
+  --vc-in: 34 197 94;
+  --vc-out: 52 128 250;
+  --vc-cooldown: 250 150 20;
+  --vc-unknown: 240 66 54;
+  --vs-in: #138a4b;
+  --vs-out: #1c61d8;
+  --vs-cooldown: #bd5d00;
+  --vs-unknown: #d02a1b;
+
+  /* 模組狀態圖示 */
+  --ic-standby: #62cf92;
+  --ic-standby-bg: 98 207 146;
+  --ic-sensing: #2a78ff;
+  --ic-sensing-bg: 42 120 255;
+  --ic-success: #0fd35a;
+  --ic-success-bg: 15 211 90;
+  --ic-error: #e2473b;
+  --ic-error-bg: 240 66 54;
+
+  --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", "Source Han Serif TC", serif;
+  --font-rounded: "Yuanti TC", "jf-openhuninn-2.0", ui-rounded, "Hiragino Maru Gothic ProN", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c0f;
+  --fg: #f1f4f8;
+  --fg-2: #b4bdc9;
+  --fg-3: #7d8795;
+  --line: rgba(241, 244, 248, 0.14);
+  --primary: #4d93ff;
+
+  --vc-in: 46 214 112;
+  --vc-out: 82 150 255;
+  --vc-cooldown: 255 166 40;
+  --vc-unknown: 255 90 76;
+  --vs-in: #15a35a;
+  --vs-out: #2f74ea;
+  --vs-cooldown: #d36e00;
+  --vs-unknown: #e03a2b;
+
+  --ic-standby: #54c985;
+  --ic-standby-bg: 84 201 133;
+  --ic-sensing: #4d93ff;
+  --ic-sensing-bg: 77 147 255;
+  --ic-success: #2bea78;
+  --ic-success-bg: 43 234 120;
+  --ic-error: #ff6256;
+  --ic-error-bg: 255 98 86;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* 禁止橡皮筋捲動、雙擊縮放、選取、長按選單 */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+/* 後台輸入欄位仍需可選取/輸入 */
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* 後台（含彈窗）可選取文字，方便複製 log / 設定 JSON */
+.sc-admin,
+.sc-modal {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+}
+
+/* 所有等寬數字 */
+.sc-num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}

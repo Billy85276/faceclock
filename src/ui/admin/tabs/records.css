@@ -1,0 +1,79 @@
+/* 「打卡紀錄」分頁專用樣式（前綴 scr-）。沿用 admin.css 的 --a-* 變數與 sc- 元件。 */
+.scr-root [hidden] { display: none !important; }
+.scr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.scr-grow { flex: 1 1 8px; }
+.scr-sum { padding: 10px 12px; margin-bottom: 8px; }
+.scr-stat { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--a-muted); white-space: nowrap; }
+.scr-stat b { font-size: 18px; line-height: 1; color: var(--a-text); font-variant-numeric: tabular-nums; }
+.scr-last { color: var(--a-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scr-err { margin-top: 6px; font-size: 12px; color: var(--a-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-err.has { color: var(--a-danger); font-weight: 600; }
+
+.scr-filters { margin: 0 0 8px; }
+.scr-seg { display: inline-flex; border: 1px solid var(--a-border); border-radius: 10px; overflow: hidden; background: var(--a-surface2); flex: none; }
+.scr-seg button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--a-muted); cursor: pointer; white-space: nowrap; }
+.scr-seg button + button { border-left: 1px solid var(--a-border); }
+.scr-seg button[aria-pressed="true"] { background: var(--a-primary); color: var(--a-primary-text); }
+.scr-select { width: auto; min-width: 96px; max-width: 170px; flex: none; padding-right: 6px; }
+
+.scr-table td, .scr-table th { padding: 7px 8px; font-size: 13px; }
+.scr-table .scr-time { font-variant-numeric: tabular-nums; color: var(--a-muted); }
+.scr-table .scr-who small { margin-left: 4px; font-size: 11px; color: var(--a-muted); }
+.scr-table td .scr-sim { margin-left: 4px; font-size: 11px; padding: 1px 6px; }
+.scr-table tbody tr:hover { background: color-mix(in srgb, var(--a-text) 4%, transparent); }
+
+.scr-empty { padding: 26px 14px; text-align: center; color: var(--a-muted); border: 2px dashed var(--a-border); border-radius: 14px; font-size: 14px; }
+.scr-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 2px 12px; min-height: 40px; }
+.scr-maint { margin-top: 4px; }
+.scr-modal-actions { flex-wrap: wrap; }
+.scr-modal-actions .sc-btn-danger[disabled] { opacity: .4; }
+
+@media (max-width: 760px) {
+  .scr-select { min-width: 80px; max-width: 112px; }
+  .scr-seg button { padding: 0 9px; }
+}
+
+/* 匯出對話框（矮螢幕下要整個放得下：橫版 375px 高時內容區約 217px） */
+.scr-export-body { display: grid; gap: 4px; }
+.scr-group-title { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--a-muted, #636c78); margin: 0; }
+.scr-radio { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 4px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.scr-radio input { width: 20px; height: 20px; accent-color: var(--a-primary, #1d6fe8); flex: none; }
+.scr-radio small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.4; font-weight: 400; color: var(--a-muted, #636c78); }
+.scr-radio.inline small { display: inline; margin: 0 0 0 8px; }
+
+/* ═════════ 手機直向（≤620px）：摘要卡、篩選列網格化；紀錄表格改成兩行式卡片列（不再橫向捲動） ═════════ */
+@media (max-width: 620px) {
+  .scr-sum { padding: 12px; margin-bottom: 10px; }
+  .scr-sum .scr-bar { gap: 6px 12px; }
+  .scr-sum .scr-bar > .scr-last { flex: 1 1 100%; }
+  .scr-sum .scr-bar > .sc-btn { flex: 1 1 100%; }
+  .scr-stat { font-size: 13px; }
+  .scr-stat b { font-size: 20px; }
+  .scr-grow { display: none; }
+
+  /* 篩選：第 1 列日期範圍（滿寬分段）、第 2 列兩個下拉、第 3 列匯出 */
+  .scr-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+  .scr-seg { grid-column: 1 / -1; display: flex; width: 100%; }
+  .scr-seg button { flex: 1; min-height: 44px; font-size: 14px; }
+  .scr-select { width: 100%; min-width: 0; max-width: none; }
+  .scr-filters > .sc-btn { grid-column: 1 / -1; }
+
+  /* 紀錄列：左上姓名、右上類型＋同步；左下時間、右下來源＋相似度 */
+  .scr-root .sc-table-wrap { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .scr-table, .scr-table tbody { display: block; }
+  .scr-table thead { display: none; }
+  .scr-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who type sync" "time src score"; align-items: center; gap: 4px 10px; margin: 0 0 8px; padding: 10px 12px; background: var(--a-surface); border: 1px solid var(--a-border); border-radius: 12px; }
+  .scr-table tbody tr:hover { background: var(--a-surface); }
+  .scr-table td { display: block; padding: 0; border: 0; font-size: 13px; white-space: normal; min-width: 0; }
+  .scr-table td:nth-child(1) { grid-area: time; font-size: 12px; }
+  .scr-table td:nth-child(2) { grid-area: who; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scr-table td:nth-child(3) { grid-area: type; justify-self: end; }
+  .scr-table td:nth-child(4) { grid-area: src; justify-self: end; font-size: 12px; color: var(--a-muted); }
+  .scr-table td:nth-child(5) { grid-area: score; justify-self: end; font-size: 12px; color: var(--a-muted); text-align: right; min-width: 2.6em; }
+  .scr-table td:nth-child(6) { grid-area: sync; justify-self: end; }
+  .scr-table .scr-who small { font-weight: 500; }
+  .scr-foot { margin: 4px 2px 12px; }
+  .scr-foot .sc-btn { flex: 1 1 100%; }
+  .scr-maint .scr-bar > .sc-btn { flex: 1 1 100%; }
+  .scr-empty { padding: 22px 12px; }
+}

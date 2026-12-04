@@ -1,0 +1,225 @@
+/*
+ * 電源 / 防烙印覆蓋層（掛在 KioskUI.overlayHost 內）＋ 待機轉場動畫。
+ * 覆蓋層本身 pointer-events:none → 觸控穿透到下方，由 kiosk 的 onTouch 捕獲並喚醒。
+ * 動畫只用 transform / opacity / filter / clip-path（GPU 友善），沒有任何 layout 屬性。
+ *
+ * ── 待機轉場 ──
+ * 狀態機在 src/power/overlay.ts：在 .sc-kiosk 上設 data-tx（方案）、data-sb（階段）、--tx-ms（時長）。
+ *   data-sb = pre   轉場前的明確起始樣式（無 transition）
+ *             in    進入待機中（縮小/收合）      on  已待機（終態，無 transition）
+ *             out   離開待機中（從小放大進入）    （無屬性 = 乾淨、無任何殘留樣式）
+ * 每個方案只是一組 CSS 自訂屬性（見下方 [data-tx="…"] 區塊），共用的狀態規則把它們套到：
+ *   C = 內容層（.sc-idle / .sc-confirm）   V = 休眠黑幕（.sc-sleep）   K = 待機時鐘（.sc-sleep-clock-in）
+ * 反向（in ⇄ out）時 CSS transition 會從目前畫面值接續，所以可隨時中斷。
+ */
+.sc-power {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sc-dim,
+.sc-sleep {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.sc-dim {
+  will-change: opacity;
+  transition: opacity 1.5s ease;
+}
+.sc-sleep { z-index: 1; }
+
+/* 待機時鐘：外層負責置中 + 像素微移；內層負責轉場（縮放/模糊/翻轉…）。字級由 overlay.ts 以 px 設定（保證不溢出）。 */
+.sc-sleep-clock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)));
+  color: #343a44;
+  font-size: calc(var(--u, 36px) * 1.15 * 2.2);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  opacity: 0;
+  transition: transform 1.5s ease-in-out;
+}
+.sc-sleep.has-clock .sc-sleep-clock { opacity: 1; }
+.sc-sleep-clock-in {
+  display: block;
+  opacity: 0;
+  transform: var(--k-tf0, none);
+  filter: var(--k-fl0, none);
+}
+
+/* 待機時鐘的秒數：字級 = 分鐘字級 × --sleep-sec（由 overlay.ts 設成與常駐畫面相同的 timeConfig.secondsScale）；冒號同色、不淡化 */
+.sc-sleep-clock-in .sc-sleep-sec { display: none; font-size: calc(var(--sleep-sec, 0.5) * 1em); margin-left: 0.14em; }
+.sc-sleep-clock-in .sc-sleep-sec::before { content: ":"; margin-right: 0.04em; }
+.sc-sleep.has-seconds .sc-sleep-clock-in .sc-sleep-sec { display: inline; }
+
+/* 離屏量測（待機時鐘字級自動縮小用） */
+.sc-sleep-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 100px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ═════════════ 轉場共用：狀態規則 ═════════════ */
+
+/* 內容層要有底色（縮小成「卡片」時才不會透出文字浮在黑底上）；黑底由 kiosk 根元素在轉場期間提供 */
+.sc-idle { background: var(--bg); }
+.sc-kiosk {
+  --e-in: cubic-bezier(0.45, 0, 0.2, 1);
+  --e-out: cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+.sc-kiosk[data-sb] { background: #000; }
+
+/* —— C：內容層 —— */
+.sc-kiosk[data-sb="pre"] .sc-idle,
+.sc-kiosk[data-sb="pre"] .sc-confirm,
+.sc-kiosk[data-sb="out"] .sc-idle,
+.sc-kiosk[data-sb="out"] .sc-confirm {
+  transform: var(--c-tf-id, none);
+  opacity: 1;
+  clip-path: var(--c-cp-id, inset(0 round 0));
+  filter: var(--c-fl-id, none);
+}
+.sc-kiosk[data-sb="pre"] .sc-idle,
+.sc-kiosk[data-sb="pre"] .sc-confirm { transition: none; }
+.sc-kiosk[data-sb="out"] .sc-idle,
+.sc-kiosk[data-sb="out"] .sc-confirm { transition: var(--c-tr-out, none); will-change: transform, opacity; }
+
+.sc-kiosk[data-sb="in"] .sc-idle,
+.sc-kiosk[data-sb="in"] .sc-confirm,
+.sc-kiosk[data-sb="on"] .sc-idle,
+.sc-kiosk[data-sb="on"] .sc-confirm {
+  transform: var(--c-tf, none);
+  opacity: var(--c-op, 0);
+  clip-path: var(--c-cp, inset(0 round 0));
+  filter: var(--c-fl, none);
+}
+.sc-kiosk[data-sb="in"] .sc-idle,
+.sc-kiosk[data-sb="in"] .sc-confirm { transition: var(--c-tr-in, none); will-change: transform, opacity; }
+.sc-kiosk[data-sb="on"] .sc-idle,
+.sc-kiosk[data-sb="on"] .sc-confirm {
+  transform: var(--c-tf-on, var(--c-tf, none));
+  transition: none;
+}
+
+/* —— V：休眠黑幕 —— */
+.sc-kiosk[data-sb="in"] .sc-sleep { opacity: 1; transition: var(--v-tr-in, none); }
+.sc-kiosk[data-sb="on"] .sc-sleep { opacity: 1; transition: none; }
+.sc-kiosk[data-sb="out"] .sc-sleep { opacity: 0; transition: var(--v-tr-out, none); }
+
+/* —— K：待機時鐘（內層；起始/結束 = 自訂屬性 --k-tf0 / --k-fl0，無屬性時完全透明） —— */
+.sc-kiosk[data-sb="in"] .sc-sleep-clock-in {
+  opacity: 1;
+  transform: var(--k-tf1, none);
+  filter: none;
+  transition: var(--k-tr-in, none);
+}
+.sc-kiosk[data-sb="on"] .sc-sleep-clock-in {
+  opacity: 1;
+  transform: var(--k-tf1, none);
+  filter: none;
+  transition: none;
+}
+.sc-kiosk[data-sb="out"] .sc-sleep-clock-in { transition: var(--k-tr-out, none); }
+
+/* 調暗 → 活動：內容層輕微由小放大彈入 */
+.sc-kiosk[data-pop="a"] .sc-idle,
+.sc-kiosk[data-pop="a"] .sc-confirm { animation: sc-wake-a calc(var(--tx-ms, 700ms) * 0.6) var(--e-out) both; }
+.sc-kiosk[data-pop="b"] .sc-idle,
+.sc-kiosk[data-pop="b"] .sc-confirm { animation: sc-wake-b calc(var(--tx-ms, 700ms) * 0.6) var(--e-out) both; }
+@keyframes sc-wake-a { from { transform: scale(0.94); } to { transform: scale(1); } }
+@keyframes sc-wake-b { from { transform: scale(0.94); } to { transform: scale(1); } }
+
+/* ═════════════ 各方案（只是一組自訂屬性） ═════════════
+ * T = var(--tx-ms)。縮寫：在 .sc-kiosk 上定義，繼承給內容層 / 黑幕 / 時鐘。
+ */
+
+/* 1. zoom 縮放：畫面縮成圓角小卡、淡出；離開時從小卡放大回滿版 */
+.sc-kiosk[data-tx="zoom"] {
+  --c-tf: scale(0.6);
+  --c-tf-id: scale(1);
+  --c-cp: inset(0 round 7vmin);
+  --c-cp-id: inset(0 round 0);
+  --c-op: 0;
+  --c-tr-in: transform var(--tx-ms) var(--e-in), clip-path var(--tx-ms) var(--e-in), opacity calc(var(--tx-ms) * 0.4) linear calc(var(--tx-ms) * 0.3);
+  --c-tr-out: transform calc(var(--tx-ms) * 0.85) var(--e-out) calc(var(--tx-ms) * 0.15), clip-path calc(var(--tx-ms) * 0.85) var(--e-out) calc(var(--tx-ms) * 0.15), opacity calc(var(--tx-ms) * 0.5) linear calc(var(--tx-ms) * 0.12);
+  --v-tr-in: opacity calc(var(--tx-ms) * 0.4) ease-in-out calc(var(--tx-ms) * 0.6);
+  --v-tr-out: opacity calc(var(--tx-ms) * 0.45) ease-in-out;
+  --k-tf0: scale(0.6);
+  --k-tr-in: opacity calc(var(--tx-ms) * 0.38) ease-out calc(var(--tx-ms) * 0.62), transform calc(var(--tx-ms) * 0.38) var(--e-out) calc(var(--tx-ms) * 0.62);
+  --k-tr-out: opacity calc(var(--tx-ms) * 0.3) ease-in, transform calc(var(--tx-ms) * 0.3) ease-in;
+}
+
+/* 3. iris 圓形光圈：clip-path 圓形由大收合到一點（畫面同時微縮）；離開時由中心展開 */
+.sc-kiosk[data-tx="iris"] {
+  --c-tf: scale(0.86);
+  --c-tf-id: scale(1);
+  --c-cp: circle(0% at 50% 50%);
+  --c-cp-id: circle(75% at 50% 50%);
+  --c-op: 1;
+  --c-tr-in: transform var(--tx-ms) var(--e-in), clip-path var(--tx-ms) var(--e-in);
+  --c-tr-out: transform calc(var(--tx-ms) * 0.8) var(--e-out) calc(var(--tx-ms) * 0.2), clip-path calc(var(--tx-ms) * 0.8) var(--e-out) calc(var(--tx-ms) * 0.2);
+  --v-tr-in: opacity calc(var(--tx-ms) * 0.25) linear calc(var(--tx-ms) * 0.75);
+  --v-tr-out: opacity calc(var(--tx-ms) * 0.2) linear;
+  --k-tf0: scale(0.6);
+  --k-tr-in: opacity calc(var(--tx-ms) * 0.4) ease-out calc(var(--tx-ms) * 0.6), transform calc(var(--tx-ms) * 0.4) var(--e-out) calc(var(--tx-ms) * 0.6);
+  --k-tr-out: opacity calc(var(--tx-ms) * 0.2) ease-in, transform calc(var(--tx-ms) * 0.2) ease-in;
+}
+
+/* 4. blur 景深模糊：畫面縮小並失焦淡出；離開時由模糊小畫面對焦放大 */
+.sc-kiosk[data-tx="blur"] {
+  --c-tf: scale(0.88);
+  --c-tf-id: scale(1);
+  --c-cp: inset(0 round 4vmin);
+  --c-cp-id: inset(0 round 0);
+  --c-fl: blur(16px);
+  --c-fl-id: blur(0px);
+  --c-op: 0;
+  --c-tr-in: transform var(--tx-ms) var(--e-in), filter var(--tx-ms) var(--e-in), clip-path var(--tx-ms) var(--e-in), opacity calc(var(--tx-ms) * 0.4) linear calc(var(--tx-ms) * 0.3);
+  --c-tr-out: transform calc(var(--tx-ms) * 0.85) var(--e-out) calc(var(--tx-ms) * 0.15), filter calc(var(--tx-ms) * 0.85) var(--e-out) calc(var(--tx-ms) * 0.15), clip-path calc(var(--tx-ms) * 0.85) var(--e-out) calc(var(--tx-ms) * 0.15), opacity calc(var(--tx-ms) * 0.5) linear calc(var(--tx-ms) * 0.12);
+  --v-tr-in: opacity calc(var(--tx-ms) * 0.4) ease-in-out calc(var(--tx-ms) * 0.6);
+  --v-tr-out: opacity calc(var(--tx-ms) * 0.45) ease-in-out;
+  --k-tf0: scale(1.22);
+  --k-fl0: blur(14px);
+  --k-tr-in: opacity calc(var(--tx-ms) * 0.38) ease-out calc(var(--tx-ms) * 0.62), transform calc(var(--tx-ms) * 0.38) var(--e-out) calc(var(--tx-ms) * 0.62), filter calc(var(--tx-ms) * 0.38) var(--e-out) calc(var(--tx-ms) * 0.62);
+  --k-tr-out: opacity calc(var(--tx-ms) * 0.3) ease-in, transform calc(var(--tx-ms) * 0.3) ease-in, filter calc(var(--tx-ms) * 0.3) ease-in;
+}
+
+/* 2. pulse 脈衝：整個畫面（不縮成小卡、沒有光暈）往內縮一下；離開時由內往外展開。時鐘也是由外往內收 / 由內往外放 */
+.sc-kiosk[data-tx="pulse"] {
+  --c-tf: scale(0.8);
+  --c-tf-id: scale(1);
+  --c-cp: inset(0 round 0);
+  --c-cp-id: inset(0 round 0);
+  --c-op: 0;
+  --c-tr-in: transform var(--tx-ms) var(--e-in), opacity calc(var(--tx-ms) * 0.5) linear calc(var(--tx-ms) * 0.2);
+  --c-tr-out: transform calc(var(--tx-ms) * 0.9) var(--e-out) calc(var(--tx-ms) * 0.1), opacity calc(var(--tx-ms) * 0.5) linear calc(var(--tx-ms) * 0.05);
+  --v-tr-in: opacity calc(var(--tx-ms) * 0.45) ease-in-out calc(var(--tx-ms) * 0.55);
+  --v-tr-out: opacity calc(var(--tx-ms) * 0.45) ease-in-out;
+  --k-tf0: scale(1.35);
+  --k-tr-in: opacity calc(var(--tx-ms) * 0.4) ease-out calc(var(--tx-ms) * 0.6), transform calc(var(--tx-ms) * 0.4) var(--e-out) calc(var(--tx-ms) * 0.6);
+  --k-tr-out: opacity calc(var(--tx-ms) * 0.3) ease-in, transform calc(var(--tx-ms) * 0.3) var(--e-in);
+}
+
+/* 5. none 無動畫：瞬間切換（只定義終態） */
+.sc-kiosk[data-tx="none"] { --c-op: 0; }
+
+/* 待機時鐘的 AM/PM（12 小時制）：與分鐘同大，跟在秒數後面 */
+.sc-sleep-clock-in .sc-sleep-period { white-space: pre; }

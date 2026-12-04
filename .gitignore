@@ -1,0 +1,62 @@
+node_modules
+dist
+dev-dist
+logs/*.log
+logs/*.log.*
+tests/e2e/out
+test-results
+*.tsbuildinfo
+.vite
+
+tests/fixtures/faces/raw/
+tests/e2e/out/
+
+# 機密與憑證
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+
+# 日誌與匯出
+logs/
+*.export.json
+
+# 測試用真人照片（絕不提交）
+tests/fixtures/faces/
+
+# 建置 / 工具輸出
+.wrangler/
+
+# 模型檔由 npm run models 產生，不提交
+public/models/
+
+# 日誌 / 覆蓋率 / 備份
+*.log
+npm-debug.log*
+coverage/
+*.bak
+*.orig
+*.tmp
+*.swp
+
+# 壓縮檔與資料庫（避免誤提交）
+*.zip
+*.7z
+*.sqlite
+*.db
+*.sql
+
+# 作業系統與編輯器 / AI 工具
+desktop.ini
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# 私有素材（README 預覽原始檔、內部截圖、備份），不進倉庫
+_private/

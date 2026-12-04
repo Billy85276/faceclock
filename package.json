@@ -1,0 +1,30 @@
+{
+  "name": "faceclock",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "FaceClock - 本機臉部辨識考勤打卡機 (PWA, 全部資料只存在本機)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "serve": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "models": "node scripts/copy-models.mjs"
+  },
+  "dependencies": {
+    "@vladmandic/human": "^3.3.6",
+    "idb": "^8.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "fake-indexeddb": "^6.2.8",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
