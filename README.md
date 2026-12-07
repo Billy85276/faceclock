@@ -1,5 +1,7 @@
 # FaceClock｜本機臉部辨識打卡機
 
+[![FaceClock 主視覺：手機直向與橫向的偵測畫面](docs/images/hero.png)](#快速開始)
+
 **把一台舊手機變成臉部辨識打卡機：免安裝、只要瀏覽器，人臉資料只存在這台手機裡。**
 
 - 只需要一台正常有前鏡頭的手機即可
@@ -19,6 +21,24 @@
 - **臉部辨識打卡**：正臉、睜眼、看著鏡頭，維持約 0.3 秒就打卡；認得出是誰就自動記成上班或下班。
 - **多人建檔，全自動**：後台的建檔流程會引導轉頭、抬頭、低頭，共 6 個步驟，不用按拍照鍵；同一張臉不能重複登錄到不同員工。
 - **資料只在本機**：人臉向量與打卡紀錄存在這台手機的瀏覽器裡，程式不會把任何資料傳到網路上。
+
+## 畫面預覽
+
+偵測到人臉時才會出現臉部網格與眼睛鎖定標記，待機畫面只有時鐘與相機。圖中人像是 AI 生成的虛構人物，員工資料是示範資料。
+
+| 直向 | 橫向 |
+|---|---|
+| <img src="docs/images/portrait-detect-mesh.jpg" width="220" alt="直向偵測畫面"> | <img src="docs/images/landscape-detect-mesh.jpg" width="520" alt="橫向偵測畫面"> |
+
+後台（員工名單、打卡紀錄、辨識調參）：
+
+| 員工名單 | 打卡紀錄 | 辨識調參 |
+|---|---|---|
+| <img src="docs/images/portrait-admin-employees.jpg" width="220" alt="直向後台員工名單"> | <img src="docs/images/portrait-admin-records.jpg" width="220" alt="直向後台打卡紀錄"> | <img src="docs/images/portrait-admin-tuning.jpg" width="220" alt="直向後台辨識調參"> |
+
+| 橫向員工名單 | 橫向辨識調參 |
+|---|---|
+| <img src="docs/images/landscape-admin-employees.jpg" width="380" alt="橫向後台員工名單"> | <img src="docs/images/landscape-admin-tuning.jpg" width="380" alt="橫向後台辨識調參"> |
 
 ## 快速開始
 

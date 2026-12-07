@@ -52,8 +52,8 @@ describe('文字與欄位檢查', () => {
     const alex = shrinkInfo('Alexander');
     expect(alex.shrinks).toBe(true);
     expect(alex.scale).toBeLessThan(0.7);
-    const jordan = shrinkInfo('Samantha 示範');
-    expect(jordan.scale).toBeLessThan(0.6);
+    const longName = shrinkInfo('Samantha 示範');
+    expect(longName.scale).toBeLessThan(0.6);
     expect(visualWidth('')).toBe(0);
   });
 
